@@ -149,7 +149,7 @@ That's the full migration. Everything else either works the same, is additive, o
 
 ## Releasing a new version
 
-Releases are published to npm automatically via GitHub Actions whenever a GitHub release is created. The workflow lives in `.github/workflows/publish.yml`.
+Releases are staged on npm automatically via GitHub Actions whenever a GitHub release is published (or via manual `workflow_dispatch` on `main` or a `v*` tag). The workflow lives in `.github/workflows/publish.yml`.
 
 To release a new version:
 
@@ -169,13 +169,19 @@ To release a new version:
    git push
    ```
 
-4. **Create a GitHub release** with a tag that matches `vMAJOR.MINOR.PATCH` (e.g. `v2.3.0`). The tag **must** match the version in `package.json` — the publish workflow will fail otherwise. Pre-release tags like `v2.3.0-beta.1` are also supported.
+4. **Create a GitHub release** with a tag that matches `vMAJOR.MINOR.PATCH` (e.g. `v4.2.0`) — or dispatch `.github/workflows/publish.yml` manually on `main`. When triggered from a release or tag, the tag **must** match the version in `package.json`. Pre-release versions (e.g. `v4.2.0-beta.1`) are published under the `next` dist-tag.
 
 The publish workflow will then automatically:
 
-- Validate that the tag matches the expected `vMAJOR.MINOR.PATCH[-prerelease]` pattern.
-- Verify that the tag matches the `version` field in `package.json`.
-- Install dependencies, build the package, and publish to npm with [provenance](https://docs.npmjs.com/generating-provenance-statements).
+- Verify that the ref is an ancestor of `origin/main`, validate the version/tag, and confirm the version is not already published on npm.
+- Install dependencies, run lint/typecheck/tests/build verification, and pack the tarball in an isolated `build` job.
+- Stage the packed tarball on npm via OIDC Trusted Publishing (`environment: npm-publish`, `pnpm stage publish --provenance --access public`) with [provenance](https://docs.npmjs.com/generating-provenance-statements).
+
+5. **Approve the staged release** — approve the `npm-publish` environment gate in GitHub Actions, then finalize publication with 2FA:
+
+   ```bash
+   pnpm stage approve
+   ```
 
 [npm-image-version]: https://img.shields.io/npm/v/%40aptos-labs%2Faptos-client.svg
 [npm-image-downloads]: https://img.shields.io/npm/dm/%40aptos-labs%2Faptos-client.svg
