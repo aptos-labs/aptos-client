@@ -7,6 +7,14 @@ adheres to the format set out by [Keep a Changelog](https://keepachangelog.com/e
 
 # Released
 
+# 4.1.1
+
+### Changed
+
+- **Publish workflow** — Standardized npm publishing via OIDC Trusted Publishing and Staged Publishing (`environment: npm-publish`).
+- **Documentation** — Added a "Migrating from v2" section and updated release instructions in `README.md`.
+- **CI & dependencies** — Hardened GitHub Actions workflows and bumped devDependency `esbuild` from `0.28.0` to `0.28.1`.
+
 # 4.1.0
 
 > **Compression + HTTP/2 fix.** Versions `>= 3.0.0 < 4.1.0` are broken on Node when an origin returns a compressed response (`content-encoding: br` / `gzip` / `deflate`) — the body surfaces as a string of raw compressed bytes instead of parsed JSON, and downstream code that reads response fields gets `undefined`. The bug affected every Node caller of the Aptos fullnode (which serves brotli) and any Node caller of the indexer GraphQL endpoint when the response was large enough to trigger gzip. Upgrading to 4.1.0 restores the v2-era behavior where compressed responses are decoded transparently on both HTTP/1.1 and HTTP/2.
